@@ -1,9 +1,10 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 
-import { auth, signOut } from "@/auth";
+import { signOut } from "@/auth";
 import { Logo } from "@/components/logo";
 import { UserMenu } from "@/components/user-menu";
+import { getSession } from "@/lib/session";
 
 async function signOutAction() {
   "use server";
@@ -15,7 +16,7 @@ export default async function DashboardLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const session = await auth();
+  const session = await getSession();
 
   if (!session?.user) {
     redirect("/login");

@@ -24,12 +24,7 @@ import { MenuItem, RowMenu } from "@/components/ui/menu";
 import type { Cart } from "@/lib/carts-api";
 import { toDisplayError } from "@/lib/utils";
 
-export interface CartProgress {
-  bought: number;
-  total: number;
-}
-
-function describeProgress({ bought, total }: CartProgress): string {
+function describeProgress(bought: number, total: number): string {
   if (total === 0) {
     return "Empty";
   }
@@ -40,7 +35,6 @@ function describeProgress({ bought, total }: CartProgress): string {
 interface HouseholdCartsPanelProps {
   householdId: string;
   carts: Cart[];
-  progress: Record<string, CartProgress>;
   error: string | null;
 }
 
@@ -53,7 +47,6 @@ type OpenDialog =
 export function HouseholdCartsPanel({
   householdId,
   carts,
-  progress,
   error,
 }: HouseholdCartsPanelProps) {
   const router = useRouter();
@@ -150,13 +143,13 @@ export function HouseholdCartsPanel({
                   >
                     {cart.name}
                   </Link>
-                  {progress[cart.id] && (
+                  {cart.itemCount !== undefined && (
                     <p className="text-sm text-muted-foreground">
-                      {describeProgress(progress[cart.id])}
+                      {describeProgress(cart.boughtCount ?? 0, cart.itemCount)}
                     </p>
                   )}
                 </div>
-                {progress[cart.id]?.total > 0 && (
+                {!!cart.itemCount && (
                   <span
                     aria-hidden="true"
                     className="h-1.5 w-12 shrink-0 overflow-hidden rounded-full bg-border max-[359px]:hidden sm:w-24"
@@ -164,7 +157,7 @@ export function HouseholdCartsPanel({
                     <span
                       className="block h-full rounded-full bg-primary"
                       style={{
-                        width: `${(progress[cart.id].bought / progress[cart.id].total) * 100}%`,
+                        width: `${((cart.boughtCount ?? 0) / cart.itemCount) * 100}%`,
                       }}
                     />
                   </span>

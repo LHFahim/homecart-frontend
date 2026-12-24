@@ -1,4 +1,4 @@
-import { auth } from "@/auth";
+import { getSession } from "@/lib/session";
 
 export type CartItemPriority = "LOW" | "NORMAL" | "HIGH";
 
@@ -75,7 +75,7 @@ function toUrl(pathname: string): string {
 }
 
 async function getAuthToken(): Promise<string> {
-  const session = await auth();
+  const session = await getSession();
   const token =
     session?.accessToken ??
     (session?.user as { accessToken?: string } | undefined)?.accessToken ??

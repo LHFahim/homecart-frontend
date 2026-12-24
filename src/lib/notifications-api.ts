@@ -1,4 +1,4 @@
-import { auth } from "@/auth";
+import { getSession } from "@/lib/session";
 
 export interface PushSubscriptionKeys {
   p256dh: string;
@@ -48,7 +48,7 @@ function toUrl(pathname: string): string {
 }
 
 async function getAuthToken(): Promise<string> {
-  const session = await auth();
+  const session = await getSession();
   const token =
     session?.accessToken ??
     (session?.user as { accessToken?: string } | undefined)?.accessToken ??

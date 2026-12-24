@@ -1,4 +1,4 @@
-import { auth } from "@/auth";
+import { getSession } from "@/lib/session";
 
 export type CartStatus = "ACTIVE" | "COMPLETED" | "CANCELLED";
 
@@ -11,6 +11,9 @@ export interface Cart {
   completedAt?: string;
   isActive: boolean;
   isDeleted: boolean;
+  /** Only sent with the cart list. */
+  itemCount?: number;
+  boughtCount?: number;
 }
 
 export interface CreateCartPayload {
@@ -81,7 +84,7 @@ function toUrl(pathname: string, params?: GetCartsParams): string {
 }
 
 async function getAuthToken(): Promise<string> {
-  const session = await auth();
+  const session = await getSession();
   const token =
     session?.accessToken ??
     (session?.user as { accessToken?: string } | undefined)?.accessToken ??
@@ -208,6 +211,12 @@ function normalizeCart(item: unknown): Cart {
       typeof asRecord?.isActive === "boolean" ? asRecord.isActive : true,
     isDeleted:
       typeof asRecord?.isDeleted === "boolean" ? asRecord.isDeleted : false,
+    itemCount:
+      typeof asRecord?.itemCount === "number" ? asRecord.itemCount : undefined,
+    boughtCount:
+      typeof asRecord?.boughtCount === "number"
+        ? asRecord.boughtCount
+        : undefined,
   };
 }
 

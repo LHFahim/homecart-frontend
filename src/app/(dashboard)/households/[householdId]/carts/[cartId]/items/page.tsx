@@ -1,5 +1,5 @@
 import { CartItemsPanel } from "@/components/cart-items-panel";
-import { getCartItems, type CartItem } from "@/lib/cart-items-api";
+import { getCartItems } from "@/lib/cart-items-api";
 import { getCartById } from "@/lib/carts-api";
 import { getHouseholdById } from "@/lib/households-api";
 
@@ -13,39 +13,32 @@ interface CartItemsPageProps {
 export default async function CartItemsPage({ params }: CartItemsPageProps) {
   const { householdId, cartId } = await params;
 
-  let householdName = "Carts";
-  let currency = "AUD";
-  let cartName = "Cart";
-  let initialError: string | null = null;
-  let initialItems: CartItem[] = [];
+  const [cart, items, household] = await Promise.allSettled([
+    getCartById(cartId),
+    getCartItems(cartId),
+    getHouseholdById(householdId),
+  ]);
+  const failed = [cart, items].find((result) => result.status === "rejected");
 
-  try {
-    const cart = await getCartById(cartId);
-    cartName = cart.name || cartName;
-
-    initialItems = await getCartItems(cartId);
-
-    try {
-      const household = await getHouseholdById(householdId);
-      householdName = household.name || householdName;
-      currency = household.settings?.currency || currency;
-    } catch {
-      // The cart is still usable without the household details.
-    }
-  } catch (error: unknown) {
-    initialError =
-      error instanceof Error ? error.message : "Unable to load cart items.";
-  }
+  // The cart is still usable without the household details.
+  const householdDetails =
+    household.status === "fulfilled" ? household.value : null;
 
   return (
     <CartItemsPanel
       cartId={cartId}
       householdId={householdId}
-      householdName={householdName}
-      currency={currency}
-      cartName={cartName}
-      initialItems={initialItems}
-      initialError={initialError}
+      householdName={householdDetails?.name || "Carts"}
+      currency={householdDetails?.settings?.currency || "AUD"}
+      cartName={(cart.status === "fulfilled" && cart.value.name) || "Cart"}
+      initialItems={items.status === "fulfilled" ? items.value : []}
+      initialError={
+        failed
+          ? failed.reason instanceof Error
+            ? failed.reason.message
+            : "Unable to load cart items."
+          : null
+      }
     />
   );
 }

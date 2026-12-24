@@ -1,12 +1,8 @@
-import {
-  HouseholdCartsPanel,
-  type CartProgress,
-} from "@/components/household-carts-panel";
+import { HouseholdCartsPanel } from "@/components/household-carts-panel";
 import { HouseholdCreateForm } from "@/components/household-create-form";
 import { HouseholdHeader } from "@/components/household-header";
 import { HouseholdMembers } from "@/components/household-members";
 import { FormError } from "@/components/ui/dialog";
-import { getCartItems } from "@/lib/cart-items-api";
 import { getCarts, type Cart } from "@/lib/carts-api";
 import {
   getCurrentUserId,
@@ -17,26 +13,20 @@ import { toDisplayError } from "@/lib/utils";
 
 // The API returns 20 per page unless asked for more.
 const PAGE_SIZE = 100;
-const CARTS_WITH_PROGRESS = 20;
 
-/** Item counts for the newest carts. A cart that fails to load has no entry. */
-async function getProgress(
-  carts: Cart[],
-): Promise<Record<string, CartProgress>> {
-  const entries = await Promise.all(
-    carts.slice(0, CARTS_WITH_PROGRESS).map(async ({ id }) => {
-      try {
-        const items = await getCartItems(id);
-        const bought = items.filter((item) => item.isPurchased).length;
+type CartsResult = { carts: Cart[]; error: string | null };
 
-        return [[id, { bought, total: items.length }] as const];
-      } catch {
-        return [];
-      }
-    }),
-  );
+async function loadCarts(householdId?: string): Promise<CartsResult> {
+  try {
+    const { data } = await getCarts({ householdId, pageSize: PAGE_SIZE });
 
-  return Object.fromEntries(entries.flat());
+    return { carts: data, error: null };
+  } catch (error: unknown) {
+    return {
+      carts: [],
+      error: error instanceof Error ? error.message : "Unable to load carts.",
+    };
+  }
 }
 
 interface HouseholdsPageProps {
@@ -47,6 +37,9 @@ export default async function HouseholdsPage({
   searchParams,
 }: HouseholdsPageProps) {
   const { household: requestedId } = await searchParams;
+  // Load every cart alongside the households instead of waiting to know which
+  // household is shown. The slow part is the round trip, not the extra rows.
+  const allCarts = loadCarts();
   let households: Household[] = [];
   let currentUserId = "";
 
@@ -84,18 +77,11 @@ export default async function HouseholdsPage({
     );
   }
 
-  let carts: Cart[] = [];
-  let progress: Record<string, CartProgress> = {};
-  let cartsError: string | null = null;
+  let { carts, error: cartsError } = await allCarts;
 
-  try {
-    carts = (
-      await getCarts({ householdId: selected.id, pageSize: PAGE_SIZE })
-    ).data;
-    progress = await getProgress(carts);
-  } catch (error: unknown) {
-    cartsError =
-      error instanceof Error ? error.message : "Unable to load carts.";
+  if (carts.length === PAGE_SIZE) {
+    // Some carts may be missing, so ask for this household's alone.
+    ({ carts, error: cartsError } = await loadCarts(selected.id));
   }
 
   return (
@@ -108,8 +94,7 @@ export default async function HouseholdsPage({
         <HouseholdCartsPanel
           key={`carts-${selected.id}`}
           householdId={selected.id}
-          carts={carts}
-          progress={progress}
+          carts={carts.filter((cart) => cart.householdId === selected.id)}
           error={cartsError}
         />
         <HouseholdMembers

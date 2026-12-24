@@ -1,11 +1,11 @@
 import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
 
-import { auth } from "@/auth";
 import { NotificationSettingsPanel } from "@/components/notification-settings-panel";
+import { getSession } from "@/lib/session";
 
 export default async function SettingsPage() {
-  const session = await auth();
+  const session = await getSession();
 
   return (
     <div className="mx-auto max-w-2xl">

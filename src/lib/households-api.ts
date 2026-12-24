@@ -1,4 +1,4 @@
-import { auth } from "@/auth";
+import { getSession } from "@/lib/session";
 
 export type WeekStartsOn =
   | "SUNDAY"
@@ -105,7 +105,7 @@ function toUrl(pathname: string, params?: GetHouseholdsParams): string {
 }
 
 async function getAuthContext(): Promise<{ token: string; userId?: string }> {
-  const session = await auth();
+  const session = await getSession();
   const token =
     session?.accessToken ??
     (session?.user as { accessToken?: string } | undefined)?.accessToken ??
