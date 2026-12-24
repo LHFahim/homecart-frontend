@@ -28,6 +28,7 @@ export interface Household {
   settings?: HouseholdSettings | null;
   members?: HouseholdMember[];
   createdBy?: string | HouseholdMember | null;
+  ownerName?: string | null;
   status?: string | null;
   isActive?: boolean | null;
   deletedAt?: string | null;
@@ -220,6 +221,8 @@ function normalizeHousehold(item: unknown): Household {
       : undefined,
     createdBy:
       (asRecord?.createdBy as string | HouseholdMember | undefined) ?? null,
+    ownerName:
+      typeof asRecord?.ownerName === "string" ? asRecord.ownerName : null,
     status: (asRecord?.status as string | undefined) ?? null,
     isActive:
       typeof asRecord?.isActive === "boolean" ? asRecord.isActive : null,

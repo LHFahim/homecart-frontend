@@ -32,7 +32,7 @@ function getPeople(household: Household, currentUserId: string): Person[] {
   // The creator has access even when they are missing from the member list.
   const everyone = members.some((member) => member.id === ownerId)
     ? members
-    : [{ id: ownerId, name: null }, ...members];
+    : [{ id: ownerId, name: household.ownerName }, ...members];
 
   return everyone
     .map((member) => ({
