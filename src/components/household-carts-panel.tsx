@@ -39,7 +39,7 @@ function ReminderLine({ reminderAt }: { reminderAt?: string | null }) {
   const time = useReminderTime(reminderAt);
 
   return time ? (
-    <p className="mt-0.5 flex items-center gap-1.5 text-sm text-primary">
+    <p className="mt-0.5 flex items-center gap-1.5 text-sm text-brand-strong">
       <Bell className="size-3.5 shrink-0" />
       <span>
         <span className="sr-only">Reminder </span>
@@ -135,7 +135,7 @@ export function HouseholdCartsPanel({
           </div>
         ) : carts.length === 0 ? (
           <div className="flex flex-col items-center px-6 py-12 text-center">
-            <span className="grid size-12 place-items-center rounded-full bg-brand-soft text-primary">
+            <span className="grid size-12 place-items-center rounded-full bg-brand-soft text-brand-strong">
               <ShoppingCart className="size-5" />
             </span>
             <p className="mt-4 font-semibold">No carts yet</p>
@@ -151,7 +151,7 @@ export function HouseholdCartsPanel({
                 key={cart.id}
                 className="group relative flex items-center gap-3 py-2.5 pr-2 pl-4 first:rounded-t-2xl last:rounded-b-2xl hover:bg-muted/50"
               >
-                <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-brand-soft text-primary">
+                <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-brand-soft text-brand-strong">
                   <ShoppingCart className="size-4.5" />
                 </span>
                 <div className="min-w-0 flex-1">

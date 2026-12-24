@@ -74,7 +74,7 @@ export function AuthForm(props: AuthFormProps) {
         {props.footer.text}{" "}
         <Link
           href={props.footer.href}
-          className="font-medium text-primary underline-offset-4 hover:underline"
+          className="font-medium text-brand-strong underline-offset-4 hover:underline"
         >
           {props.footer.link}
         </Link>

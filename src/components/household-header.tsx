@@ -61,7 +61,7 @@ export function HouseholdHeader({
                   {household.name}
                 </span>
                 {household.id === selectedId && (
-                  <Check className="text-primary" />
+                  <Check className="text-brand-strong" />
                 )}
               </MenuItem>
             ))}

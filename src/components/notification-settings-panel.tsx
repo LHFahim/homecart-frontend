@@ -232,7 +232,7 @@ export function NotificationSettingsPanel() {
           aria-live="polite"
           className={`rounded-full px-2.5 py-1 text-xs font-medium ${
             status === "enabled"
-              ? "bg-brand-soft text-primary"
+              ? "bg-brand-soft text-brand-strong"
               : "bg-muted text-muted-foreground"
           }`}
         >
@@ -244,7 +244,7 @@ export function NotificationSettingsPanel() {
       <div className="mt-4 empty:hidden">
         <FormError message={feedbackError} />
         {feedbackSuccess && (
-          <p role="status" className="mb-4 text-sm font-medium text-primary">
+          <p role="status" className="mb-4 text-sm font-medium text-brand-strong">
             {feedbackSuccess}
           </p>
         )}

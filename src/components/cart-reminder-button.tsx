@@ -21,7 +21,7 @@ export function CartReminderButton({ cart }: CartReminderButtonProps) {
         variant={reminderTime ? "secondary" : "outline"}
         size="sm"
         onClick={() => setOpen(true)}
-        className={reminderTime ? "bg-brand-soft text-primary" : ""}
+        className={reminderTime ? "bg-brand-soft text-brand-strong" : ""}
       >
         {reminderTime ? <BellRing /> : <Bell />}
         {reminderTime ? `Reminder ${reminderTime}` : "Set reminder"}

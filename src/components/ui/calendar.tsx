@@ -38,7 +38,7 @@ export function Calendar({ selected, onSelect }: CalendarProps) {
         day: "p-0 text-center",
         day_button:
           "mx-auto grid size-10 cursor-pointer place-items-center rounded-full outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 disabled:cursor-default disabled:hover:bg-transparent",
-        today: "font-bold text-primary",
+        today: "font-bold text-brand-strong",
         selected:
           "[&>button]:bg-primary [&>button]:font-semibold [&>button]:text-primary-foreground [&>button]:hover:bg-primary",
         outside: "text-muted-foreground",

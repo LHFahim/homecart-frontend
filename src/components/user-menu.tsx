@@ -23,7 +23,7 @@ export function UserMenu({ email, signOutAction }: UserMenuProps) {
         aria-label="Account menu"
         className="grid size-11 place-items-center rounded-full outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
       >
-        <span className="grid size-9 place-items-center rounded-full bg-brand-soft text-sm font-semibold text-primary uppercase">
+        <span className="grid size-9 place-items-center rounded-full bg-brand-soft text-sm font-semibold text-brand-strong uppercase">
           {email.charAt(0) || "?"}
         </span>
       </MenuTrigger>

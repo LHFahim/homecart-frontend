@@ -27,6 +27,7 @@
   --color-border: var(--border);
   --color-destructive: var(--destructive);
   --color-brand-soft: var(--brand-soft);
+  --color-brand-strong: var(--brand-strong);
   --color-warning: var(--warning);
   --color-warning-soft: var(--warning-soft);
   --color-accent-foreground: var(--accent-foreground);
@@ -51,30 +52,32 @@
 }
 
 :root {
-  --background: #fcf7f9;
+  --background: #fffafc;
   --foreground: #2b1a22;
   --card: oklch(1 0 0);
   --card-foreground: #2b1a22;
   --popover: oklch(1 0 0);
   --popover-foreground: #2b1a22;
-  --primary: #c02669;
-  --primary-foreground: #ffffff;
-  --secondary: #f8edf2;
+  --primary: #f7a3c4;
+  --primary-foreground: #4a1530;
+  --secondary: #fbf1f5;
   --secondary-foreground: #2b1a22;
-  --muted: #f8edf2;
+  --muted: #fbf1f5;
   --muted-foreground: #705a64;
-  --accent: #f8edf2;
+  --accent: #fbf1f5;
   --accent-foreground: #2b1a22;
   --destructive: #b42318;
-  --border: #f0e0e7;
+  --border: #f5e4eb;
   --input: #dcc3ce;
-  --ring: #c02669;
+  --ring: #d9608f;
   --chart-1: oklch(0.87 0 0);
   --chart-2: oklch(0.556 0 0);
   --chart-3: oklch(0.439 0 0);
   --chart-4: oklch(0.371 0 0);
   --chart-5: oklch(0.269 0 0);
-  --brand-soft: #fde8f0;
+  --brand-soft: #feeef4;
+  /* Pink text and icons: --primary is too light to read on white. */
+  --brand-strong: #b0306a;
   --warning: #8a4b08;
   --warning-soft: #fdf0dc;
   --radius: 0.625rem;
