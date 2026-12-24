@@ -1,19 +1,22 @@
 "use client";
 
-import { ArrowLeft, ListChecks } from "lucide-react";
+import { ArrowLeft, Check, ListChecks } from "lucide-react";
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import {
   createCartItemAction,
   deleteCartItemAction,
   getCartItemsAction,
+  setCartItemPurchasedAction,
   updateCartItemAction,
 } from "@/app/households/cart-actions";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import type { CartItem, CartItemPriority } from "@/lib/cart-items-api";
+
+const REFRESH_INTERVAL_MS = 5000;
 
 interface CartItemsPanelProps {
   cartId: string;
@@ -62,7 +65,91 @@ export function CartItemsPanel({
   const [itemEstimatedPrice, setItemEstimatedPrice] = useState("");
   const [itemPriority, setItemPriority] = useState<CartItemPriority>("NORMAL");
 
+  // Goes up on every local change, so a refresh that started before the change
+  // cannot overwrite it with older data.
+  const changeVersion = useRef(0);
+  const [purchasePendingIds, setPurchasePendingIds] = useState<string[]>([]);
+
+  // Show changes made by other household members without a manual reload.
+  useEffect(() => {
+    let cancelled = false;
+    let inFlight = false;
+
+    async function refresh() {
+      if (inFlight || document.visibilityState !== "visible") {
+        return;
+      }
+
+      inFlight = true;
+      const version = changeVersion.current;
+
+      try {
+        const response = await fetch(`/api/carts/${cartId}/items`, {
+          cache: "no-store",
+        });
+
+        if (response.ok) {
+          const payload = (await response.json()) as { items: CartItem[] };
+
+          if (!cancelled && version === changeVersion.current) {
+            setCartItems(payload.items);
+            setCartItemsError(null);
+          }
+        }
+      } catch {
+        // Offline or the server is waking up: keep showing the current list.
+      } finally {
+        inFlight = false;
+      }
+    }
+
+    const timer = window.setInterval(refresh, REFRESH_INTERVAL_MS);
+    document.addEventListener("visibilitychange", refresh);
+
+    return () => {
+      cancelled = true;
+      window.clearInterval(timer);
+      document.removeEventListener("visibilitychange", refresh);
+    };
+  }, [cartId]);
+
+  async function handleTogglePurchased(item: CartItem) {
+    const isPurchased = !item.isPurchased;
+    const apply = (value: boolean) =>
+      setCartItems((items) =>
+        items.map((current) =>
+          current.id === item.id ? { ...current, isPurchased: value } : current,
+        ),
+      );
+
+    changeVersion.current += 1;
+    setItemError(null);
+    setItemSuccess(null);
+    setPurchasePendingIds((ids) => [...ids, item.id]);
+    apply(isPurchased);
+
+    const result = await setCartItemPurchasedAction({
+      cartId,
+      itemId: item.id,
+      isPurchased,
+    }).catch(() => ({ error: "Unable to update item. Please try again." }));
+
+    changeVersion.current += 1;
+
+    if (result.error) {
+      apply(!isPurchased);
+      setItemError(result.error);
+    }
+
+    setPurchasePendingIds((ids) => ids.filter((id) => id !== item.id));
+  }
+
+  const sortedItems = [...cartItems].sort(
+    (a, b) => Number(a.isPurchased) - Number(b.isPurchased),
+  );
+
   async function loadCartItems() {
+    changeVersion.current += 1;
     setCartItemsLoading(true);
     setCartItemsError(null);
 
@@ -322,7 +409,7 @@ export function CartItemsPanel({
 
         {!cartItemsLoading && !cartItemsError && cartItems.length > 0 && (
           <ul className="mt-3 grid gap-3 md:grid-cols-2">
-            {cartItems.map((item) => {
+            {sortedItems.map((item) => {
               const isEditingItem = editingItemId === item.id;
               const isUpdatingItem = itemUpdatePendingId === item.id;
               const isDeletingItem = itemDeletePendingId === item.id;
@@ -485,9 +572,32 @@ export function CartItemsPanel({
                     </div>
                   ) : (
                     <>
-                      <p className="font-semibold text-[#3a304d]">
-                        {item.name}
-                      </p>
+                      <button
+                        type="button"
+                        role="checkbox"
+                        aria-checked={item.isPurchased}
+                        aria-label={`Bought: ${item.name}`}
+                        onClick={() => void handleTogglePurchased(item)}
+                        disabled={
+                          isDeletingItem || purchasePendingIds.includes(item.id)
+                        }
+                        className="flex min-h-11 w-full items-center gap-3 rounded-xl text-left font-semibold text-[#3a304d] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4c9ab0]"
+                      >
+                        <span
+                          className={`grid size-7 shrink-0 place-items-center rounded-full border-2 border-[#4c9ab0] ${
+                            item.isPurchased ? "bg-[#4c9ab0] text-white" : ""
+                          }`}
+                        >
+                          {item.isPurchased && <Check className="size-4" />}
+                        </span>
+                        <span
+                          className={`min-w-0 break-words ${
+                            item.isPurchased ? "text-[#7a6d89] line-through" : ""
+                          }`}
+                        >
+                          {item.name}
+                        </span>
+                      </button>
                       <p className="mt-1 text-sm text-[#655977]">
                         Quantity: {item.quantity}
                       </p>
@@ -509,9 +619,6 @@ export function CartItemsPanel({
                           Note: {item.note}
                         </p>
                       )}
-                      <p className="mt-1 text-xs text-[#7a6d89]">
-                        Purchased: {item.isPurchased ? "Yes" : "No"}
-                      </p>
 
                       <div className="mt-3 flex flex-wrap gap-2">
                         <Button

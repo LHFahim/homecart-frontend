@@ -5,6 +5,7 @@ import { z } from "zod";
 import {
   createCartItem,
   deleteCartItem,
+  setCartItemPurchased,
   getCartItems,
   updateCartItem,
   type CartItemPriority,
@@ -474,6 +475,39 @@ export async function deleteCartItemAction(
         error instanceof Error
           ? error.message
           : "Unable to delete item right now.",
+    };
+  }
+}
+
+const setPurchasedSchema = deleteCartItemSchema.extend({
+  isPurchased: z.boolean(),
+});
+
+export async function setCartItemPurchasedAction(input: {
+  cartId: string;
+  itemId: string;
+  isPurchased: boolean;
+}): Promise<{ error?: string }> {
+  const parsedInput = setPurchasedSchema.safeParse(input);
+
+  if (!parsedInput.success) {
+    return { error: "Unable to update item." };
+  }
+
+  try {
+    await setCartItemPurchased(
+      parsedInput.data.cartId,
+      parsedInput.data.itemId,
+      parsedInput.data.isPurchased,
+    );
+
+    return {};
+  } catch (error: unknown) {
+    return {
+      error:
+        error instanceof Error
+          ? error.message
+          : "Unable to update item right now.",
     };
   }
 }

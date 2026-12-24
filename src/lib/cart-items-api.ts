@@ -414,6 +414,25 @@ export async function updateCartItem(
   return normalizeCartItem(response);
 }
 
+export async function setCartItemPurchased(
+  cartId: string,
+  itemId: string,
+  isPurchased: boolean,
+): Promise<CartItem> {
+  assertNonEmptyId(cartId, "Cart id");
+  assertNonEmptyId(itemId, "Item id");
+
+  const response = await authedFetch<unknown>(
+    `/carts/${cartId}/items/${itemId}/purchased`,
+    {
+      method: "PATCH",
+      body: JSON.stringify({ isPurchased }),
+    },
+  );
+
+  return normalizeCartItem(response);
+}
+
 export async function deleteCartItem(
   cartId: string,
   itemId: string,

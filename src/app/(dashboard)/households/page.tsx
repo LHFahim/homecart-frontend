@@ -2,7 +2,11 @@ import { HouseholdCartsPanel } from "@/components/household-carts-panel";
 import { HouseholdCreateForm } from "@/components/household-create-form";
 import { NotificationSettingsPanel } from "@/components/notification-settings-panel";
 import { getCarts, type Cart } from "@/lib/carts-api";
-import { getHouseholds, type Household } from "@/lib/households-api";
+import {
+  getCurrentUserId,
+  getHouseholds,
+  type Household,
+} from "@/lib/households-api";
 import { Home } from "lucide-react";
 
 function formatStatus(household: Household): string {
@@ -26,10 +30,12 @@ export default async function HouseholdsPage() {
   let householdsError: string | null = null;
   let initialCarts: Cart[] = [];
   let initialCartsError: string | null = null;
+  let currentUserId = "";
 
   try {
     const response = await getHouseholds();
     households = response.data;
+    currentUserId = (await getCurrentUserId()) ?? "";
   } catch (error: unknown) {
     householdsError =
       error instanceof Error
@@ -117,7 +123,10 @@ export default async function HouseholdsPage() {
         </div>
 
         <HouseholdCartsPanel
+          // Remount once the first household exists so that it starts selected.
+          key={initialSelectedHouseholdId ? "ready" : "empty"}
           households={households}
+          currentUserId={currentUserId}
           householdsError={householdsError}
           initialSelectedHouseholdId={initialSelectedHouseholdId}
           initialCarts={initialCarts}

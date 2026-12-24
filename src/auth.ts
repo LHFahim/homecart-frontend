@@ -28,6 +28,55 @@ function toApiUrl(baseUrl: string, path: string): string {
   ).toString();
 }
 
+function getTokenExpiry(token: string): number | null {
+  try {
+    const payload: unknown = JSON.parse(
+      Buffer.from(token.split(".")[1], "base64url").toString("utf8"),
+    );
+    const exp = (payload as { exp?: unknown } | null)?.exp;
+
+    return typeof exp === "number" ? exp * 1000 : null;
+  } catch {
+    return null;
+  }
+}
+
+async function refreshTokens(
+  refreshToken: string,
+): Promise<{ accessToken: string; refreshToken: string } | null> {
+  const apiBaseUrl = process.env.AUTH_API_BASE_URL;
+
+  if (!apiBaseUrl) {
+    return null;
+  }
+
+  try {
+    const response = await fetch(toApiUrl(apiBaseUrl, "auth/refresh-token"), {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ refresh_token: refreshToken }),
+      cache: "no-store",
+    });
+
+    if (!response.ok) {
+      return null;
+    }
+
+    const payload = (await response.json()) as Record<string, unknown>;
+    const accessToken = getStringField(payload, ["access_token"]);
+
+    return accessToken
+      ? {
+          accessToken,
+          refreshToken:
+            getStringField(payload, ["refresh_token"]) ?? refreshToken,
+        }
+      : null;
+  } catch {
+    return null;
+  }
+}
+
 const credentialsSchema = z.object({
   email: z.string().email().trim().toLowerCase(),
   password: z.string().min(8).max(72),
@@ -156,6 +205,8 @@ export const {
             email: emailFromApi,
             name: nameFromApi,
             accessToken: accessTokenFromApi,
+            refreshToken:
+              getStringField(asRecord, ["refresh_token"]) ?? undefined,
           };
         } catch {
           return null;
@@ -172,6 +223,29 @@ export const {
 
         if (typeof user.accessToken === "string") {
           token.accessToken = user.accessToken;
+        }
+
+        token.refreshToken = user.refreshToken;
+
+        return token;
+      }
+
+      // Renew shortly before expiry so people stay signed in on their phones.
+      const expiresAt =
+        typeof token.accessToken === "string"
+          ? getTokenExpiry(token.accessToken)
+          : null;
+
+      if (
+        typeof token.refreshToken === "string" &&
+        expiresAt !== null &&
+        Date.now() > expiresAt - 60_000
+      ) {
+        const refreshed = await refreshTokens(token.refreshToken);
+
+        if (refreshed) {
+          token.accessToken = refreshed.accessToken;
+          token.refreshToken = refreshed.refreshToken;
         }
       }
 

@@ -216,7 +216,7 @@ function normalizeHousehold(item: unknown): Household {
       typeof asRecord?.name === "string" ? asRecord.name : "Unnamed household",
     settings: (asRecord?.settings as HouseholdSettings | undefined) ?? null,
     members: Array.isArray(asRecord?.members)
-      ? (asRecord?.members as HouseholdMember[])
+      ? asRecord.members.map(normalizeMember)
       : undefined,
     createdBy:
       (asRecord?.createdBy as string | HouseholdMember | undefined) ?? null,
@@ -229,6 +229,20 @@ function normalizeHousehold(item: unknown): Household {
       typeof asRecord?.createdAt === "string" ? asRecord.createdAt : null,
     updatedAt:
       typeof asRecord?.updatedAt === "string" ? asRecord.updatedAt : null,
+  };
+}
+
+function normalizeMember(member: unknown): HouseholdMember {
+  const asRecord =
+    member && typeof member === "object"
+      ? (member as Record<string, unknown>)
+      : null;
+
+  return {
+    id: typeof asRecord?.userId === "string" ? asRecord.userId : "",
+    name:
+      typeof asRecord?.displayName === "string" ? asRecord.displayName : null,
+    role: typeof asRecord?.role === "string" ? asRecord.role : null,
   };
 }
 
@@ -343,6 +357,30 @@ export async function deleteHousehold(id: string): Promise<void> {
   await authedFetch<void>(`/households/${id}`, {
     method: "DELETE",
   });
+}
+
+export async function addHouseholdMember(
+  id: string,
+  email: string,
+): Promise<Household> {
+  const response = await authedFetch<unknown>(`/households/${id}/members`, {
+    method: "POST",
+    body: JSON.stringify({ email }),
+  });
+
+  return normalizeHousehold(response);
+}
+
+export async function removeHouseholdMember(
+  id: string,
+  memberId: string,
+): Promise<Household> {
+  const response = await authedFetch<unknown>(
+    `/households/${id}/members/${memberId}`,
+    { method: "DELETE" },
+  );
+
+  return normalizeHousehold(response);
 }
 
 export async function getCurrentUserId(): Promise<string | undefined> {

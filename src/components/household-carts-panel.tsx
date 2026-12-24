@@ -2,7 +2,8 @@
 
 import { ListChecks, ShoppingBasket } from "lucide-react";
 import Link from "next/link";
-import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
 
 import {
   createCartAction,
@@ -10,6 +11,7 @@ import {
   getHouseholdCartsAction,
   updateCartAction,
 } from "@/app/households/cart-actions";
+import { HouseholdMembers } from "@/components/household-members";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -52,6 +54,7 @@ function cartStatusBadge(status: string): string {
 
 interface HouseholdCartsPanelProps {
   households: Household[];
+  currentUserId: string;
   householdsError: string | null;
   initialSelectedHouseholdId: string;
   initialCarts: Cart[];
@@ -60,6 +63,7 @@ interface HouseholdCartsPanelProps {
 
 export function HouseholdCartsPanel({
   households,
+  currentUserId,
   householdsError,
   initialSelectedHouseholdId,
   initialCarts,
@@ -87,6 +91,38 @@ export function HouseholdCartsPanel({
   const [deletePendingCartId, setDeletePendingCartId] = useState<string | null>(
     null,
   );
+
+  const router = useRouter();
+
+  // Pick up changes made on another device when the app is opened again.
+  useEffect(() => {
+    let cancelled = false;
+
+    async function refresh() {
+      if (document.visibilityState !== "visible") {
+        return;
+      }
+
+      router.refresh();
+
+      if (!selectedHouseholdId) {
+        return;
+      }
+
+      const result = await getHouseholdCartsAction(selectedHouseholdId);
+
+      if (!cancelled && result.carts) {
+        setCarts(result.carts);
+      }
+    }
+
+    document.addEventListener("visibilitychange", refresh);
+
+    return () => {
+      cancelled = true;
+      document.removeEventListener("visibilitychange", refresh);
+    };
+  }, [router, selectedHouseholdId]);
 
   const selectedHousehold =
     households.find((household) => household.id === selectedHouseholdId) ??
@@ -282,7 +318,15 @@ export function HouseholdCartsPanel({
                 : "No household selected"}
             </p>
 
-            <form className="mt-5 space-y-3" onSubmit={handleCreateCart}>
+            {selectedHousehold && (
+              <HouseholdMembers
+                key={selectedHousehold.id}
+                household={selectedHousehold}
+                currentUserId={currentUserId}
+              />
+            )}
+
+            <form className="mt-6 space-y-3" onSubmit={handleCreateCart}>
               <h4 className="inline-flex items-center gap-2 font-heading text-xl text-[#3a304d]">
                 <ShoppingBasket className="size-5 text-[#cf6d9f]" />
                 Create Cart

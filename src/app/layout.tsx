@@ -20,6 +20,7 @@ const geistMono = Geist_Mono({
 export const metadata: Metadata = {
   title: "HomeCart",
   description: "HomeCart helps households organize carts and shopping items.",
+  appleWebApp: { capable: true, title: "HomeCart" },
   icons: {
     icon: "/icon.svg",
   },

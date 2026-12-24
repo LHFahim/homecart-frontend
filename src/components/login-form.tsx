@@ -103,7 +103,7 @@ export function LoginForm() {
         <p className="text-center text-base text-slate-300">
           New to HomeCart?{" "}
           <Link
-            href="#"
+            href="/signup"
             className="font-semibold text-cyan-300 transition hover:text-cyan-200"
           >
             Create account
