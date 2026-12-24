@@ -11,6 +11,7 @@ export interface Cart {
   completedAt?: string;
   isActive: boolean;
   isDeleted: boolean;
+  reminderAt?: string | null;
   /** Only sent with the cart list. */
   itemCount?: number;
   boughtCount?: number;
@@ -211,6 +212,8 @@ function normalizeCart(item: unknown): Cart {
       typeof asRecord?.isActive === "boolean" ? asRecord.isActive : true,
     isDeleted:
       typeof asRecord?.isDeleted === "boolean" ? asRecord.isDeleted : false,
+    reminderAt:
+      typeof asRecord?.reminderAt === "string" ? asRecord.reminderAt : null,
     itemCount:
       typeof asRecord?.itemCount === "number" ? asRecord.itemCount : undefined,
     boughtCount:
@@ -319,6 +322,18 @@ export async function updateCart(
   const response = await authedFetch<unknown>(`/carts/${id}`, {
     method: "PATCH",
     body: JSON.stringify(payload),
+  });
+
+  return normalizeCart(response);
+}
+
+export async function setCartReminder(
+  id: string,
+  reminderAt: string | null,
+): Promise<Cart> {
+  const response = await authedFetch<unknown>(`/carts/${id}/reminder`, {
+    method: "PATCH",
+    body: JSON.stringify({ reminderAt }),
   });
 
   return normalizeCart(response);

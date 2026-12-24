@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  Bell,
   ChevronRight,
   Pencil,
   Plus,
@@ -16,6 +17,8 @@ import {
   deleteCartAction,
   updateCartAction,
 } from "@/app/households/cart-actions";
+import { CartReminderDialog } from "@/components/cart-reminder-dialog";
+import { useReminderTime } from "@/components/reminder-time";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog, Dialog, FormError } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
@@ -32,6 +35,20 @@ function describeProgress(bought: number, total: number): string {
   return bought === total ? "Everything bought" : `${total - bought} to buy`;
 }
 
+function ReminderLine({ reminderAt }: { reminderAt?: string | null }) {
+  const time = useReminderTime(reminderAt);
+
+  return time ? (
+    <p className="mt-0.5 flex items-center gap-1.5 text-sm text-primary">
+      <Bell className="size-3.5 shrink-0" />
+      <span>
+        <span className="sr-only">Reminder </span>
+        <span className="inline-block first-letter:uppercase">{time}</span>
+      </span>
+    </p>
+  ) : null;
+}
+
 interface HouseholdCartsPanelProps {
   householdId: string;
   carts: Cart[];
@@ -42,6 +59,7 @@ type OpenDialog =
   | { type: "create" }
   | { type: "rename"; cart: Cart }
   | { type: "delete"; cart: Cart }
+  | { type: "reminder"; cart: Cart }
   | null;
 
 export function HouseholdCartsPanel({
@@ -148,6 +166,7 @@ export function HouseholdCartsPanel({
                       {describeProgress(cart.boughtCount ?? 0, cart.itemCount)}
                     </p>
                   )}
+                  <ReminderLine reminderAt={cart.reminderAt} />
                 </div>
                 {!!cart.itemCount && (
                   <span
@@ -170,6 +189,12 @@ export function HouseholdCartsPanel({
                 <ChevronRight className="size-4 text-muted-foreground" />
                 <div className="relative">
                   <RowMenu label={`Options for ${cart.name}`}>
+                    <MenuItem
+                      onSelect={() => openDialog({ type: "reminder", cart })}
+                    >
+                      <Bell />
+                      {cart.reminderAt ? "Change reminder" : "Set reminder"}
+                    </MenuItem>
                     <MenuItem
                       onSelect={() => openDialog({ type: "rename", cart })}
                     >
@@ -217,6 +242,14 @@ export function HouseholdCartsPanel({
           </Button>
         </form>
       </Dialog>
+
+      {dialog?.type === "reminder" && (
+        <CartReminderDialog
+          cart={dialog.cart}
+          open
+          onOpenChange={() => openDialog(null)}
+        />
+      )}
 
       <ConfirmDialog
         open={dialog?.type === "delete"}

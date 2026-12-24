@@ -31,6 +31,7 @@ export default async function CartItemsPage({ params }: CartItemsPageProps) {
       householdName={householdDetails?.name || "Carts"}
       currency={householdDetails?.settings?.currency || "AUD"}
       cartName={(cart.status === "fulfilled" && cart.value.name) || "Cart"}
+      reminderAt={cart.status === "fulfilled" ? cart.value.reminderAt : null}
       initialItems={items.status === "fulfilled" ? items.value : []}
       initialError={
         failed

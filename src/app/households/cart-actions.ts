@@ -10,7 +10,13 @@ import {
   updateCartItem,
   type CartItemPriority,
 } from "@/lib/cart-items-api";
-import { createCart, deleteCart, getCarts, updateCart } from "@/lib/carts-api";
+import {
+  createCart,
+  deleteCart,
+  getCarts,
+  setCartReminder,
+  updateCart,
+} from "@/lib/carts-api";
 
 const householdIdSchema = z.string().min(1, "Household selection is required.");
 const createCartSchema = z.object({
@@ -23,6 +29,10 @@ const updateCartSchema = z.object({
 });
 const deleteCartSchema = z.object({
   cartId: z.string().min(1, "Cart id is required."),
+});
+const setCartReminderSchema = z.object({
+  cartId: z.string().min(1, "Cart id is required."),
+  reminderAt: z.iso.datetime().nullable(),
 });
 const cartIdSchema = z.string().min(1, "Cart id is required.");
 const createCartItemSchema = z.object({
@@ -132,6 +142,30 @@ export async function createCartAction(
         error instanceof Error
           ? error.message
           : "Unable to create cart right now.",
+    };
+  }
+}
+
+export async function setCartReminderAction(input: {
+  cartId: string;
+  reminderAt: string | null;
+}): Promise<{ error?: string }> {
+  const parsedInput = setCartReminderSchema.safeParse(input);
+
+  if (!parsedInput.success) {
+    return { error: "Pick a day and time." };
+  }
+
+  try {
+    await setCartReminder(parsedInput.data.cartId, parsedInput.data.reminderAt);
+
+    return {};
+  } catch (error: unknown) {
+    return {
+      error:
+        error instanceof Error
+          ? error.message
+          : "Unable to save the reminder right now.",
     };
   }
 }

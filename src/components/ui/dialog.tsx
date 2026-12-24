@@ -27,9 +27,10 @@ export function Dialog({
         <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-black/40 data-[state=open]:animate-in data-[state=open]:fade-in-0" />
         <DialogPrimitive.Content
           onOpenAutoFocus={(event) => {
-            const field = (event.currentTarget as HTMLElement).querySelector(
-              "input, [data-autofocus]",
-            );
+            const content = event.currentTarget as HTMLElement;
+            const field =
+              content.querySelector("[data-autofocus]") ??
+              content.querySelector("input");
 
             // Start in the form instead of on the close button.
             if (field instanceof HTMLElement) {

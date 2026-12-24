@@ -23,6 +23,7 @@ import {
   CartItemForm,
   type CartItemFormValues,
 } from "@/components/cart-item-form";
+import { CartReminderButton } from "@/components/cart-reminder-button";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog, Dialog, FormError } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
@@ -38,6 +39,7 @@ interface CartItemsPanelProps {
   householdName: string;
   currency: string;
   cartName: string;
+  reminderAt?: string | null;
   initialItems: CartItem[];
   initialError: string | null;
 }
@@ -68,6 +70,7 @@ export function CartItemsPanel({
   householdName,
   currency,
   cartName,
+  reminderAt,
   initialItems,
   initialError,
 }: CartItemsPanelProps) {
@@ -364,6 +367,12 @@ export function CartItemsPanel({
         </div>
       ) : (
         <>
+          <div className="mt-3">
+            <CartReminderButton
+              cart={{ id: cartId, name: cartName, reminderAt }}
+            />
+          </div>
+
           {cartItems.length > 0 && (
             <div className="mt-4">
               <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 text-sm text-muted-foreground">
