@@ -13,22 +13,24 @@ interface CartItemsPageProps {
 export default async function CartItemsPage({ params }: CartItemsPageProps) {
   const { householdId, cartId } = await params;
 
-  let householdName = householdId;
-  let cartName = cartId;
+  let householdName = "Carts";
+  let currency = "AUD";
+  let cartName = "Cart";
   let initialError: string | null = null;
   let initialItems: CartItem[] = [];
 
   try {
     const cart = await getCartById(cartId);
-    cartName = cart.name || cartId;
+    cartName = cart.name || cartName;
 
     initialItems = await getCartItems(cartId);
 
     try {
       const household = await getHouseholdById(householdId);
-      householdName = household.name || householdId;
+      householdName = household.name || householdName;
+      currency = household.settings?.currency || currency;
     } catch {
-      householdName = householdId;
+      // The cart is still usable without the household details.
     }
   } catch (error: unknown) {
     initialError =
@@ -38,7 +40,9 @@ export default async function CartItemsPage({ params }: CartItemsPageProps) {
   return (
     <CartItemsPanel
       cartId={cartId}
+      householdId={householdId}
       householdName={householdName}
+      currency={currency}
       cartName={cartName}
       initialItems={initialItems}
       initialError={initialError}

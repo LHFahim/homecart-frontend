@@ -45,8 +45,8 @@ export interface UpdateCartItemPayload {
   category?: string;
   image?: string;
   note?: string;
-  estimatedPrice?: number;
-  actualPrice?: number;
+  estimatedPrice?: number | null;
+  actualPrice?: number | null;
   assignedTo?: string;
   priority?: CartItemPriority;
 }
@@ -325,7 +325,7 @@ function buildUpdatePayload(
     requestPayload.image = payload.image;
   }
 
-  if (payload.note !== undefined && payload.note !== "") {
+  if (payload.note !== undefined) {
     requestPayload.note = payload.note;
   }
 

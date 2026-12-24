@@ -1,22 +1,14 @@
 "use client";
 
-import { Bell, BellOff, Loader2, Send } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { FormError } from "@/components/ui/dialog";
 import {
   disablePushNotifications,
   enablePushNotifications,
   getPushNotificationsStatus,
   sendPushNotificationsTest,
-  type PushNotificationTestCounts,
   type PushNotificationsState,
 } from "@/lib/push-notifications";
 
@@ -32,28 +24,16 @@ function statusLabel(status: UiStatus): string {
     case "checking":
       return "Checking";
     case "unsupported":
-      return "Unsupported";
+      return "Not available";
     case "permission-denied":
-      return "Blocked by browser";
+      return "Blocked";
     case "disabled":
-      return "Disabled";
+      return "Off";
     case "enabled":
-      return "Enabled";
+      return "On";
     default:
       return "Checking";
   }
-}
-
-function getStatusTone(status: UiStatus): string {
-  if (status === "enabled") {
-    return "border-[#cde9df] bg-[#f2fcf7] text-[#2f5f54]";
-  }
-
-  if (status === "permission-denied" || status === "unsupported") {
-    return "border-[#efb8c8] bg-[#fff2f7] text-[#953f63]";
-  }
-
-  return "border-[#dce7ef] bg-[#f1f8ff] text-[#416d8a]";
 }
 
 function toUiStatus(value: PushNotificationsState["status"]): UiStatus {
@@ -62,10 +42,6 @@ function toUiStatus(value: PushNotificationsState["status"]): UiStatus {
   }
 
   return value;
-}
-
-function formatTestCounts(counts: PushNotificationTestCounts): string {
-  return `Sent: ${counts.sent} | Failed: ${counts.failed} | Removed: ${counts.removed} | Subscriptions: ${counts.subscriptions}`;
 }
 
 export function NotificationSettingsPanel() {
@@ -81,22 +57,22 @@ export function NotificationSettingsPanel() {
 
   const statusDescription = useMemo(() => {
     if (status === "checking") {
-      return "Checking browser notification support and current subscription.";
+      return "Checking this device.";
     }
 
     if (status === "unsupported") {
-      return "This browser does not support push notifications for HomeCart.";
+      return "This browser does not support notifications. On iPhone, add HomeCart to your home screen first.";
     }
 
     if (status === "permission-denied") {
-      return "Notifications are blocked in this browser. Enable notifications in browser site settings and try again.";
+      return "Notifications are blocked. Allow them for HomeCart in your browser settings, then reload this page.";
     }
 
     if (status === "disabled") {
-      return "Notifications are available but currently disabled for this browser.";
+      return "Get reminders about high-priority items on this device.";
     }
 
-    return "Notifications are enabled for this browser.";
+    return "This device gets reminders about high-priority items.";
   }, [status]);
 
   async function refreshStatus(showBusy = false) {
@@ -169,7 +145,7 @@ export function NotificationSettingsPanel() {
 
     try {
       await enablePushNotifications();
-      setFeedbackSuccess("Notifications enabled successfully.");
+      setFeedbackSuccess("Notifications are on.");
       await refreshStatus(true);
     } catch (error: unknown) {
       const message =
@@ -199,9 +175,9 @@ export function NotificationSettingsPanel() {
       const disabled = await disablePushNotifications();
 
       if (disabled) {
-        setFeedbackSuccess("Notifications disabled successfully.");
+        setFeedbackSuccess("Notifications are off.");
       } else {
-        setFeedbackSuccess("Notifications were already disabled.");
+        setFeedbackSuccess("Notifications were already off.");
       }
 
       await refreshStatus(true);
@@ -227,14 +203,13 @@ export function NotificationSettingsPanel() {
 
     try {
       const counts = await sendPushNotificationsTest();
-      const summary = formatTestCounts(counts);
 
       if (counts.sent === 0) {
         setFeedbackError(
-          `No notifications were sent. ${summary}. Check if this browser is currently subscribed.`,
+          "The test could not be delivered. Turn notifications off and on, then try again.",
         );
       } else {
-        setFeedbackSuccess(`Test notification requested. ${summary}.`);
+        setFeedbackSuccess("Test notification sent.");
       }
 
       await refreshStatus(true);
@@ -250,140 +225,56 @@ export function NotificationSettingsPanel() {
   }
 
   return (
-    <Card className="card-lift rounded-4xl border border-[#d8e9ef] bg-[linear-gradient(150deg,#f8fdff,#f3fff9)] py-0 shadow-[0_14px_30px_rgba(126,176,194,0.16)] animate-rise-in">
-      <CardHeader className="gap-2 px-6 pt-6 pb-0 sm:px-7 sm:pt-7">
-        <CardTitle className="inline-flex items-center gap-2 font-heading text-2xl font-semibold text-[#2f3550]">
-          <Bell className="size-5 text-[#4c9ab0]" />
-          Browser Notifications
-        </CardTitle>
-        <CardDescription className="text-sm text-[#5f667f]">
-          Control push notifications for this browser and test delivery.
-        </CardDescription>
-      </CardHeader>
+    <section className="mt-4 rounded-2xl border bg-card p-5 shadow-sm sm:p-6">
+      <div className="flex items-center justify-between gap-4">
+        <h2 className="font-semibold">Notifications</h2>
+        <span
+          aria-live="polite"
+          className={`rounded-full px-2.5 py-1 text-xs font-medium ${
+            status === "enabled"
+              ? "bg-brand-soft text-primary"
+              : "bg-muted text-muted-foreground"
+          }`}
+        >
+          {statusBusy ? "Checking" : statusLabel(status)}
+        </span>
+      </div>
+      <p className="mt-1 text-sm text-muted-foreground">{statusDescription}</p>
 
-      <CardContent className="space-y-4 px-6 py-6 sm:px-7">
-        <div className="rounded-2xl border border-[#dce7ef] bg-white/75 p-4">
-          <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#8492a6]">
-            Current Status
-          </p>
-          <div className="mt-2 flex flex-wrap items-center gap-3">
-            <span
-              className={`inline-flex items-center rounded-full border px-3 py-1 text-xs font-semibold uppercase tracking-[0.12em] ${getStatusTone(status)}`}
-              aria-live="polite"
-            >
-              {statusBusy ? "Checking" : statusLabel(status)}
-            </span>
-            {statusBusy && (
-              <Loader2 className="size-4 animate-spin text-[#4c9ab0]" />
-            )}
-          </div>
-          <p
-            className="mt-2 text-sm text-[#5f667f]"
-            role="status"
-            aria-live="polite"
-          >
-            {statusDescription}
-          </p>
-        </div>
-
+      <div className="mt-4 empty:hidden">
+        <FormError message={feedbackError} />
         {feedbackSuccess && (
-          <p
-            className="rounded-2xl border border-[#bde0d8] bg-[#edfdf9] px-3 py-2 text-sm text-[#2a6c67]"
-            role="status"
-            aria-live="polite"
-          >
+          <p role="status" className="mb-4 text-sm font-medium text-primary">
             {feedbackSuccess}
           </p>
         )}
-
-        {feedbackError && (
-          <p
-            className="rounded-2xl border border-[#efb8c8] bg-[#fff2f7] p-3 text-sm text-[#953f63]"
-            role="alert"
-          >
-            {feedbackError}
-          </p>
-        )}
-
-        {(status === "disabled" || status === "permission-denied") && (
+        {status === "disabled" && (
           <Button
-            type="button"
             onClick={() => void handleEnable()}
-            disabled={
-              statusBusy || anyPending || status === "permission-denied"
-            }
-            className="h-11 rounded-3xl border-0 bg-[linear-gradient(120deg,#ffd1e2,#ffc6b8)] px-6 font-semibold text-[#5f2f4f] shadow-[0_10px_22px_rgba(214,130,173,0.24)] hover:brightness-105"
-            aria-label="Enable browser notifications"
+            disabled={statusBusy || anyPending}
           >
-            {enablePending ? (
-              <span className="inline-flex items-center gap-2">
-                <Loader2 className="size-4 animate-spin" />
-                Enabling...
-              </span>
-            ) : (
-              <span className="inline-flex items-center gap-2">
-                <Bell className="size-4" />
-                Enable notifications
-              </span>
-            )}
+            {enablePending ? "Turning on..." : "Turn on notifications"}
           </Button>
         )}
-
         {status === "enabled" && (
-          <div className="flex flex-wrap gap-3">
+          <div className="flex flex-wrap gap-2">
             <Button
-              type="button"
+              variant="outline"
               onClick={() => void handleSendTest()}
               disabled={statusBusy || anyPending}
-              className="h-11 rounded-3xl border-0 bg-[linear-gradient(120deg,#d8f3ff,#e9f6ef)] px-5 font-semibold text-[#2f5466] shadow-[0_6px_14px_rgba(128,183,203,0.2)] hover:brightness-105"
-              aria-label="Send test push notification"
             >
-              {testPending ? (
-                <span className="inline-flex items-center gap-2">
-                  <Loader2 className="size-4 animate-spin" />
-                  Sending test...
-                </span>
-              ) : (
-                <span className="inline-flex items-center gap-2">
-                  <Send className="size-4" />
-                  Send test notification
-                </span>
-              )}
+              {testPending ? "Sending..." : "Send a test"}
             </Button>
-
             <Button
-              type="button"
+              variant="outline"
               onClick={() => void handleDisable()}
               disabled={statusBusy || anyPending}
-              variant="outline"
-              className="h-11 rounded-3xl border-[#e8cfe5] bg-white px-5 font-semibold text-[#5f2f4f]"
-              aria-label="Disable browser notifications"
             >
-              {disablePending ? (
-                <span className="inline-flex items-center gap-2">
-                  <Loader2 className="size-4 animate-spin" />
-                  Disabling...
-                </span>
-              ) : (
-                <span className="inline-flex items-center gap-2">
-                  <BellOff className="size-4" />
-                  Disable notifications
-                </span>
-              )}
+              {disablePending ? "Turning off..." : "Turn off"}
             </Button>
           </div>
         )}
-
-        {status === "unsupported" && (
-          <p
-            className="text-sm text-[#5f667f]"
-            role="status"
-            aria-live="polite"
-          >
-            Push notifications are not available in this browser.
-          </p>
-        )}
-      </CardContent>
-    </Card>
+      </div>
+    </section>
   );
 }

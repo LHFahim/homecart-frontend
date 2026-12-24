@@ -43,8 +43,8 @@ const updateCartItemSchema = z.object({
   unit: z.string().trim().optional(),
   category: z.string().trim().optional(),
   note: z.string().trim().optional(),
-  estimatedPrice: z.number().nonnegative().optional(),
-  actualPrice: z.number().nonnegative().optional(),
+  estimatedPrice: z.number().nonnegative().nullable().optional(),
+  actualPrice: z.number().nonnegative().nullable().optional(),
   priority: z.enum(["LOW", "NORMAL", "HIGH"]),
 });
 const deleteCartItemSchema = z.object({
@@ -351,8 +351,8 @@ export interface UpdateCartItemActionInput {
   unit?: string;
   category?: string;
   note?: string;
-  estimatedPrice?: number;
-  actualPrice?: number;
+  estimatedPrice?: number | null;
+  actualPrice?: number | null;
   priority: CartItemPriority;
 }
 
@@ -410,10 +410,7 @@ export async function updateCartItemAction(
         parsedInput.data.category && parsedInput.data.category.length > 0
           ? parsedInput.data.category
           : undefined,
-      note:
-        parsedInput.data.note && parsedInput.data.note.length > 0
-          ? parsedInput.data.note
-          : undefined,
+      note: parsedInput.data.note,
       estimatedPrice: parsedInput.data.estimatedPrice,
       actualPrice: parsedInput.data.actualPrice,
       priority: parsedInput.data.priority,

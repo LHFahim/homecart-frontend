@@ -43,7 +43,7 @@ export async function authenticate(
     await signIn("credentials", {
       email: validatedFields.data.email,
       password: validatedFields.data.password,
-      redirectTo: "/",
+      redirectTo: "/households",
     });
   } catch (error: unknown) {
     if (error instanceof AuthError) {
