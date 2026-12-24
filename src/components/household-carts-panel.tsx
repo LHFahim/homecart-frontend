@@ -24,9 +24,23 @@ import { MenuItem, RowMenu } from "@/components/ui/menu";
 import type { Cart } from "@/lib/carts-api";
 import { toDisplayError } from "@/lib/utils";
 
+export interface CartProgress {
+  bought: number;
+  total: number;
+}
+
+function describeProgress({ bought, total }: CartProgress): string {
+  if (total === 0) {
+    return "Empty";
+  }
+
+  return bought === total ? "Everything bought" : `${total - bought} to buy`;
+}
+
 interface HouseholdCartsPanelProps {
   householdId: string;
   carts: Cart[];
+  progress: Record<string, CartProgress>;
   error: string | null;
 }
 
@@ -39,6 +53,7 @@ type OpenDialog =
 export function HouseholdCartsPanel({
   householdId,
   carts,
+  progress,
   error,
 }: HouseholdCartsPanelProps) {
   const router = useRouter();
@@ -128,12 +143,32 @@ export function HouseholdCartsPanel({
                 <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-brand-soft text-primary">
                   <ShoppingCart className="size-4.5" />
                 </span>
-                <Link
-                  href={`/households/${householdId}/carts/${cart.id}/items`}
-                  className="min-w-0 flex-1 font-medium break-words outline-none after:absolute after:inset-0 after:rounded-2xl focus-visible:after:ring-3 focus-visible:after:ring-ring/50"
-                >
-                  {cart.name}
-                </Link>
+                <div className="min-w-0 flex-1">
+                  <Link
+                    href={`/households/${householdId}/carts/${cart.id}/items`}
+                    className="block font-medium break-words outline-none after:absolute after:inset-0 after:rounded-2xl focus-visible:after:ring-3 focus-visible:after:ring-ring/50"
+                  >
+                    {cart.name}
+                  </Link>
+                  {progress[cart.id] && (
+                    <p className="text-sm text-muted-foreground">
+                      {describeProgress(progress[cart.id])}
+                    </p>
+                  )}
+                </div>
+                {progress[cart.id]?.total > 0 && (
+                  <span
+                    aria-hidden="true"
+                    className="h-1.5 w-12 shrink-0 overflow-hidden rounded-full bg-border max-[359px]:hidden sm:w-24"
+                  >
+                    <span
+                      className="block h-full rounded-full bg-primary"
+                      style={{
+                        width: `${(progress[cart.id].bought / progress[cart.id].total) * 100}%`,
+                      }}
+                    />
+                  </span>
+                )}
                 {cart.status && cart.status !== "ACTIVE" && (
                   <span className="rounded-full bg-muted px-2.5 py-1 text-xs font-medium text-muted-foreground capitalize">
                     {cart.status.toLowerCase()}

@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/button";
 import { FormError } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { toDisplayError } from "@/lib/utils";
 
 export function HouseholdCreateForm({ onCreated }: { onCreated?: () => void }) {
   const router = useRouter();
@@ -31,7 +32,12 @@ export function HouseholdCreateForm({ onCreated }: { onCreated?: () => void }) {
 
   return (
     <form action={formAction}>
-      <FormError message={state?.fieldErrors?.name?.[0] ?? state?.error} />
+      <FormError
+        message={
+          state?.fieldErrors?.name?.[0] ??
+          (state?.error && toDisplayError(state.error))
+        }
+      />
       <div className="space-y-2">
         <Label htmlFor="household-name">Household name</Label>
         <Input

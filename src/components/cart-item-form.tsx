@@ -53,7 +53,7 @@ export function CartItemForm({
   return (
     <form onSubmit={handleSubmit}>
       <FormError message={error} />
-      <div className="grid grid-cols-2 gap-4">
+      <div className="grid grid-cols-2 items-end gap-4">
         <div className="col-span-2 space-y-2">
           <Label htmlFor="item-name">Item</Label>
           <Input

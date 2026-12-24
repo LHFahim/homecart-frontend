@@ -5,8 +5,12 @@ export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs))
 }
 
-/** Drops the technical "(HTTP 404)" suffix from API messages. */
+/** Turns API and network error messages into something people can act on. */
 export function toDisplayError(message: string): string {
+  if (message === "fetch failed") {
+    return "HomeCart can't reach its server right now. Please try again in a minute.";
+  }
+
   return message.replace(/ \(HTTP \d+\)$/, "");
 }
 

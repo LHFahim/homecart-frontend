@@ -6,6 +6,7 @@ import {
   ChevronDown,
   Pencil,
   Plus,
+  SlidersHorizontal,
   Trash2,
 } from "lucide-react";
 import Link from "next/link";
@@ -406,11 +407,14 @@ export function CartItemsPanel({
             <Button
               type="button"
               variant="outline"
+              aria-label="Details"
+              className="max-sm:w-11 max-sm:px-0"
               onClick={() =>
                 openDialog({ type: "create", name: quickName.trim() })
               }
             >
-              Details
+              <SlidersHorizontal />
+              <span className="max-sm:hidden">Details</span>
             </Button>
             <Button type="submit" disabled={pending || !quickName.trim()}>
               <Plus />

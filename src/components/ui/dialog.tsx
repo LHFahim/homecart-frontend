@@ -26,6 +26,17 @@ export function Dialog({
       <DialogPrimitive.Portal>
         <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-black/40 data-[state=open]:animate-in data-[state=open]:fade-in-0" />
         <DialogPrimitive.Content
+          onOpenAutoFocus={(event) => {
+            const field = (event.currentTarget as HTMLElement).querySelector(
+              "input, [data-autofocus]",
+            );
+
+            // Start in the form instead of on the close button.
+            if (field instanceof HTMLElement) {
+              event.preventDefault();
+              field.focus();
+            }
+          }}
           {...(description ? {} : { "aria-describedby": undefined })}
           className="fixed inset-x-0 bottom-0 z-50 max-h-[92dvh] overflow-y-auto rounded-t-2xl bg-card p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] shadow-xl outline-none data-[state=open]:animate-in data-[state=open]:slide-in-from-bottom-4 sm:inset-x-auto sm:top-1/2 sm:bottom-auto sm:left-1/2 sm:w-full sm:max-w-md sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-2xl sm:p-6"
         >
@@ -77,6 +88,7 @@ export function ConfirmDialog({
       <FormError message={error} />
       <div className="flex justify-end gap-2">
         <Button
+          data-autofocus
           variant="outline"
           onClick={() => props.onOpenChange(false)}
           disabled={pending}

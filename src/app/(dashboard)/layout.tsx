@@ -27,7 +27,7 @@ export default async function DashboardLayout({
         <div className="mx-auto flex h-16 w-full max-w-5xl items-center justify-between px-4 sm:px-6">
           <Link
             href="/households"
-            className="rounded-lg outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+            className="flex rounded-lg outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
           >
             <Logo />
           </Link>

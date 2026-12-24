@@ -12,6 +12,7 @@ import { ConfirmDialog, Dialog, FormError } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import type { Household } from "@/lib/households-api";
+import { toDisplayError } from "@/lib/utils";
 
 interface HouseholdMembersProps {
   household: Household;
@@ -72,7 +73,7 @@ export function HouseholdMembers({
     setPending(false);
 
     if (result.error) {
-      setError(result.error);
+      setError(toDisplayError(result.error));
     } else {
       onDone();
     }
