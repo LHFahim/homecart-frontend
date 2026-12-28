@@ -3,7 +3,7 @@
 import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog, Dialog, FormError } from "@/components/ui/dialog";
@@ -12,7 +12,7 @@ import { cn } from "@/lib/utils";
 
 import { createGame } from "./client";
 import { GameTable } from "./game-table";
-import { CardFace, sortHand } from "./playing-card";
+import { CardFace, preloadCards, sortHand } from "./playing-card";
 import { RoundResult, ScoreHistory, seatName } from "./score-table";
 import type { Game } from "./types";
 import { useGame } from "./use-game";
@@ -31,6 +31,9 @@ export function GameScreen({ initialGame }: { initialGame: Game }) {
   });
 
   const { status, mySeat } = game;
+
+  useEffect(preloadCards, []);
+
   const pending = pendingMove !== null;
   const isMyTurn = mySeat !== null && game.turn === mySeat;
 
@@ -221,35 +224,40 @@ export function GameScreen({ initialGame }: { initialGame: Game }) {
             </div>
           )}
 
-          <ul
-            aria-label="Your cards"
-            className="flex flex-wrap justify-center gap-1.5"
-          >
-            {sortHand(game.hand)
-              .filter((card) => card !== myCard)
-              .map((card) => {
-                const legal = game.legalCards.includes(card);
+          {/* Cards overlap like a held hand: 7 in a row, or all 13 on a wide
+              screen. Each takes up one step, and the last shows in full. */}
+          <div className="@container [--card:22cqw] [--step:12.95cqw] sm:[--card:13cqw] sm:[--step:7.2cqw]">
+            <ul
+              aria-label="Your cards"
+              className="flex flex-wrap justify-center pr-[calc(var(--card)-var(--step))] pb-[calc(var(--card)*0.5)]"
+            >
+              {sortHand(game.hand)
+                .filter((card) => card !== myCard)
+                .map((card) => {
+                  const legal = game.legalCards.includes(card);
 
-                return (
-                  <li
-                    key={card}
-                    className="w-[calc((100%-2.25rem)/7)] max-w-14 sm:w-[calc((100%-4.5rem)/13)]"
-                  >
-                    <button
-                      type="button"
-                      disabled={!canPlay || !legal}
-                      onClick={() => void move({ type: "play", card })}
-                      className={cn(
-                        "block w-full rounded-lg transition outline-none focus-visible:ring-3 focus-visible:ring-ring/50 motion-safe:enabled:hover:-translate-y-1",
-                        canPlay && !legal && "opacity-35",
-                      )}
+                  return (
+                    <li
+                      key={card}
+                      className="relative h-[calc(var(--card)*0.95)] w-(--step)"
                     >
-                      <CardFace card={card} />
-                    </button>
-                  </li>
-                );
-              })}
-          </ul>
+                      <button
+                        type="button"
+                        disabled={!canPlay || !legal}
+                        onClick={() => void move({ type: "play", card })}
+                        className={cn(
+                          "block w-(--card) rounded-[5%/3.6%] transition outline-none focus-visible:ring-3 focus-visible:ring-ring motion-safe:enabled:hover:-translate-y-3",
+                          canPlay &&
+                            (legal ? "-translate-y-1.5" : "brightness-[0.78]"),
+                        )}
+                      >
+                        <CardFace card={card} />
+                      </button>
+                    </li>
+                  );
+                })}
+            </ul>
+          </div>
         </>
       )}
 

@@ -1,12 +1,13 @@
 import { cn } from "@/lib/utils";
 
+import { CARD_IMAGES } from "./cards";
 import type { Card } from "./types";
 
-const SUITS: Record<string, { symbol: string; name: string; red?: boolean }> = {
-  S: { symbol: "♠", name: "spades" },
-  H: { symbol: "♥", name: "hearts", red: true },
-  C: { symbol: "♣", name: "clubs" },
-  D: { symbol: "♦", name: "diamonds", red: true },
+const SUIT_NAMES: Record<string, string> = {
+  S: "spades",
+  H: "hearts",
+  C: "clubs",
+  D: "diamonds",
 };
 const RANK_NAMES: Record<string, string> = {
   A: "Ace",
@@ -20,7 +21,7 @@ const RANK_ORDER = "AKQJT98765432";
 const SUIT_ORDER = "SHCD";
 
 export function cardName(card: Card): string {
-  return `${RANK_NAMES[card[0]] ?? card[0]} of ${SUITS[card[1]].name}`;
+  return `${RANK_NAMES[card[0]] ?? card[0]} of ${SUIT_NAMES[card[1]]}`;
 }
 
 /** Groups the hand by suit, in alternating colours, highest first. */
@@ -31,6 +32,13 @@ export function sortHand(hand: Card[]): Card[] {
   return [...hand].sort((a, b) => order(a) - order(b));
 }
 
+/** Fetches the whole deck early, so no card appears blank when it is played. */
+export function preloadCards(): void {
+  for (const { src } of Object.values(CARD_IMAGES)) {
+    new Image().src = src;
+  }
+}
+
 export function CardFace({
   card,
   className,
@@ -38,25 +46,19 @@ export function CardFace({
   card: Card;
   className?: string;
 }) {
-  const suit = SUITS[card[1]];
-
   return (
-    <span
+    // Small vector files gain nothing from the image optimiser.
+    // eslint-disable-next-line @next/next/no-img-element
+    <img
+      src={CARD_IMAGES[card].src}
+      alt={cardName(card)}
+      width={240}
+      height={336}
+      draggable={false}
       className={cn(
-        "flex aspect-[5/7] flex-col items-center justify-center rounded-lg border border-input bg-card leading-none shadow-sm select-none",
-        suit.red ? "text-[#c81e3a]" : "text-[#1f2430]",
+        "h-auto w-full rounded-[5%/3.6%] bg-white shadow-md ring-1 ring-black/25 select-none",
         className,
       )}
-    >
-      <span aria-hidden="true" className="text-lg font-bold">
-        {card[0] === "T" ? "10" : card[0]}
-      </span>
-      {/* The extra character stops phones swapping in an emoji. */}
-      <span aria-hidden="true" className="mt-0.5 text-xl">
-        {suit.symbol}
-        {"\uFE0E"}
-      </span>
-      <span className="sr-only">{cardName(card)}</span>
-    </span>
+    />
   );
 }

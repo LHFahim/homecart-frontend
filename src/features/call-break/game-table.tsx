@@ -12,10 +12,10 @@ const SEAT_POSITIONS = [
   "left-2.5 top-1/2 -translate-y-1/2",
 ];
 const CARD_POSITIONS = [
-  "translate-y-[62%] z-10",
-  "translate-x-[68%]",
-  "-translate-y-[62%]",
-  "-translate-x-[68%]",
+  "translate-y-[60%] [@media(max-height:700px)]:translate-y-[45%] z-10",
+  "translate-x-[60%] min-[400px]:translate-x-[85%]",
+  "-translate-y-[60%] [@media(max-height:700px)]:-translate-y-[45%]",
+  "-translate-x-[60%] min-[400px]:-translate-x-[85%]",
 ];
 const CARD_ENTRANCES = [
   "slide-in-from-bottom-10",
@@ -102,7 +102,7 @@ export function GameTable({
         );
       })}
 
-      <div className="absolute inset-0 m-auto grid h-17.5 w-12.5 place-items-center max-[359px]:h-[3.85rem] max-[359px]:w-11 sm:h-21 sm:w-15">
+      <div className="absolute inset-0 m-auto grid w-14 place-items-center max-[359px]:w-11 min-[400px]:w-16 sm:w-18">
         {trick.map(({ seat, card }) => (
           <div
             key={card}
@@ -120,7 +120,6 @@ export function GameTable({
               <CardFace
                 card={card}
                 className={cn(
-                  "w-12.5 max-[359px]:w-11 sm:w-15",
                   winningSeat === seat && "ring-3 ring-brand-strong",
                 )}
               />

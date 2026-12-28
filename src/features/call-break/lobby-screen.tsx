@@ -115,9 +115,7 @@ function CurrentGame({ game }: { game: Game }) {
   return (
     <>
       <p className="mt-1 mb-4 text-sm text-muted-foreground">
-        {people.length > 0
-          ? `Game with ${people.join(" and ")}`
-          : "Your game"}
+        {people.length > 0 ? `Game with ${people.join(" and ")}` : "Your game"}
         {game.round > 0 ? `, round ${game.round}` : ", not started yet"}. First
         to {game.target}.
       </p>
