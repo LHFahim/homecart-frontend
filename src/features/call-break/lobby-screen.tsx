@@ -211,11 +211,12 @@ function HowToPlay() {
           lowest call is 1.
         </li>
         <li>
-          Follow the suit that was led, and beat the winning card if you can.
+          Follow the suit that was led if you have it. You can play any card of
+          that suit, high or low.
         </li>
         <li>
-          If you don&apos;t have that suit, play a spade if it would win.
-          Otherwise play anything.
+          If you don&apos;t have that suit, you must play a spade if it would
+          win. Otherwise play anything.
         </li>
         <li>Spades beat every other suit. The highest card wins the trick.</li>
         <li>
