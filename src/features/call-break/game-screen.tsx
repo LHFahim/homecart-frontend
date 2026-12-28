@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, Flag, Volume2, VolumeX } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -17,6 +17,7 @@ import { RoundResult, ScoreHistory, seatName } from "./score-table";
 import type { Game } from "./types";
 import { useGame } from "./use-game";
 import { usePlayback } from "./use-playback";
+import { useSounds } from "./use-sounds";
 
 const LOBBY = "/games/call-break";
 const CALLS = Array.from({ length: 13 }, (_, index) => index + 1);
@@ -25,6 +26,10 @@ export function GameScreen({ initialGame }: { initialGame: Game }) {
   const router = useRouter();
   const { game, move, pendingMove, error } = useGame(initialGame);
   const playback = usePlayback(game);
+  const { soundOn, toggleSound } = useSounds({
+    collecting: playback.collecting,
+    won: game.status === "finished" && playback.settled,
+  });
   const [dialog, setDialog] = useState<"scores" | "end" | null>(null);
   const [replay, setReplay] = useState<{ pending: boolean; error?: string }>({
     pending: false,
@@ -114,10 +119,15 @@ export function GameScreen({ initialGame }: { initialGame: Game }) {
           )}
           {mySeat !== null && status !== "finished" && status !== "ended" && (
             <RowMenu label="Game options">
+              <MenuItem onSelect={toggleSound}>
+                {soundOn ? <VolumeX /> : <Volume2 />}
+                {soundOn ? "Turn sound off" : "Turn sound on"}
+              </MenuItem>
               <MenuItem
                 onSelect={() => setDialog("end")}
                 className="text-destructive"
               >
+                <Flag />
                 End game
               </MenuItem>
             </RowMenu>
