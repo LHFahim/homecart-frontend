@@ -40,19 +40,19 @@ export function GameScreen({ initialGame }: { initialGame: Game }) {
   // Lay my card down at once instead of waiting for the server.
   const myCard = pendingMove?.type === "play" ? pendingMove.card : null;
   const trick =
-    myCard !== null && mySeat !== null
-      ? [
-          ...(playback.trickIsFull ? [] : playback.trick),
-          { seat: mySeat, card: myCard },
-        ]
+    myCard !== null &&
+    mySeat !== null &&
+    !game.plays.some(({ card }) => card === myCard)
+      ? [...playback.trick, { seat: mySeat, card: myCard }]
       : playback.trick;
   const canPlay =
-    status === "playing" && isMyTurn && playback.caughtUp && !pending;
+    status === "playing" && isMyTurn && playback.settled && !pending;
 
   // Cards still on their way to the table must not give the result away.
   const roundIsShown =
     playback.settled && (status === "round-over" || status === "finished");
   const activeSeat =
+    playback.takingSeat ??
     playback.nextSeat ??
     (myCard === null && (status === "calling" || status === "playing")
       ? game.turn
@@ -63,7 +63,13 @@ export function GameScreen({ initialGame }: { initialGame: Game }) {
       return "";
     }
 
-    if (activeSeat !== mySeat || !playback.caughtUp) {
+    if (playback.takingSeat !== null) {
+      return activeSeat === mySeat
+        ? "You win the trick"
+        : `${seatName(game, activeSeat)} wins the trick`;
+    }
+
+    if (activeSeat !== mySeat || !playback.settled) {
       return `${seatName(game, activeSeat)}${activeSeat === mySeat ? "r" : "'s"} turn`;
     }
 
@@ -171,20 +177,17 @@ export function GameScreen({ initialGame }: { initialGame: Game }) {
           <GameTable
             game={game}
             trick={trick}
-            tricksShown={playback.tricksShown}
+            tricksTaken={playback.tricksTaken}
             activeSeat={activeSeat}
-            winningSeat={
-              playback.trickIsFull && myCard === null
-                ? game.trickWinners[playback.tricksShown - 1]
-                : null
-            }
+            takingSeat={playback.takingSeat}
+            collecting={playback.collecting}
           />
 
           <p
             role="status"
             className={cn(
               "flex min-h-10 items-center justify-center text-center text-sm",
-              isMyTurn && playback.caughtUp
+              isMyTurn && playback.settled
                 ? "font-semibold"
                 : "text-muted-foreground",
             )}

@@ -3,6 +3,7 @@ import { cn } from "@/lib/utils";
 import { CardFace } from "./playing-card";
 import { seatName } from "./score-table";
 import type { Game, Play } from "./types";
+import { COLLECT_MS } from "./use-playback";
 
 /** Play goes anticlockwise, so the next player sits on the right. */
 const SEAT_POSITIONS = [
@@ -24,29 +25,34 @@ const CARD_ENTRANCES = [
   "slide-in-from-left-10",
 ];
 
+/** Where a won trick slides to, as a share of the table's size. */
+const COLLECT_TARGETS = ["0 40cqh", "40cqw 0", "0 -40cqh", "-40cqw 0"];
+
 interface GameTableProps {
   game: Game;
   trick: Play[];
-  tricksShown: number;
+  tricksTaken: number;
   activeSeat: number | null;
-  winningSeat: number | null;
+  takingSeat: number | null;
+  collecting: boolean;
 }
 
 export function GameTable({
   game,
   trick,
-  tricksShown,
+  tricksTaken,
   activeSeat,
-  winningSeat,
+  takingSeat,
+  collecting,
 }: GameTableProps) {
   const base = game.mySeat ?? 0;
   const positionOf = (seat: number) => (seat - base + 4) % 4;
-  const winners = game.trickWinners.slice(0, tricksShown);
+  const winners = game.trickWinners.slice(0, tricksTaken);
 
   return (
     <div
       className={cn(
-        "relative rounded-3xl border border-primary/50 bg-brand-soft",
+        "relative [container-type:size] rounded-3xl border border-primary/50 bg-brand-soft",
         // No cards are on the table yet, so leave room for the call buttons.
         game.status === "calling"
           ? "h-52"
@@ -70,7 +76,7 @@ export function GameTable({
             <p className="truncate text-sm font-semibold" title={seat.name}>
               {name}
             </p>
-            <p className="text-xs text-muted-foreground tabular-nums">
+            <p className="text-sm text-muted-foreground tabular-nums">
               {game.round === 0 ? (
                 seat.isComputer ? (
                   "Free seat"
@@ -78,23 +84,26 @@ export function GameTable({
                   "Ready"
                 )
               ) : call === null ? (
-                activeSeat === index ? (
-                  "Calling..."
-                ) : (
-                  "No call yet"
-                )
+                <>
+                  <span aria-hidden="true">–</span>
+                  <span className="sr-only">No call yet</span>
+                </>
               ) : (
                 <>
-                  Won{" "}
+                  <span className="sr-only">Tricks won and called: </span>
+                  {/* The new key replays the pop each time a trick is won. */}
                   <span
+                    key={won}
                     className={cn(
-                      "font-semibold",
+                      "inline-block font-semibold",
+                      won > 0 &&
+                        "duration-300 motion-safe:animate-in motion-safe:zoom-in-200",
                       won >= call ? "text-success" : "text-foreground",
                     )}
                   >
                     {won}
-                  </span>{" "}
-                  of {call}
+                  </span>
+                  /{call}
                 </>
               )}
             </p>
@@ -107,9 +116,20 @@ export function GameTable({
           <div
             key={card}
             className={cn(
-              "col-start-1 row-start-1",
+              "col-start-1 row-start-1 motion-reduce:transition-none!",
               CARD_POSITIONS[positionOf(seat)],
+              collecting && "z-20 opacity-0",
             )}
+            style={
+              collecting && takingSeat !== null
+                ? {
+                    translate: COLLECT_TARGETS[positionOf(takingSeat)],
+                    scale: 0.35,
+                    // Stay solid on the way, then fade on arrival.
+                    transition: `translate ${COLLECT_MS}ms ease-in, scale ${COLLECT_MS}ms ease-in, opacity 150ms ${COLLECT_MS - 150}ms`,
+                  }
+                : undefined
+            }
           >
             <div
               className={cn(
@@ -120,7 +140,7 @@ export function GameTable({
               <CardFace
                 card={card}
                 className={cn(
-                  winningSeat === seat && "ring-3 ring-brand-strong",
+                  takingSeat === seat && "ring-3 ring-brand-strong",
                 )}
               />
             </div>

@@ -17,14 +17,14 @@ const RANK_NAMES: Record<string, string> = {
   T: "10",
 };
 
-const RANK_ORDER = "AKQJT98765432";
+const RANK_ORDER = "23456789TJQKA";
 const SUIT_ORDER = "SHCD";
 
 export function cardName(card: Card): string {
   return `${RANK_NAMES[card[0]] ?? card[0]} of ${SUIT_NAMES[card[1]]}`;
 }
 
-/** Groups the hand by suit, in alternating colours, highest first. */
+/** Groups the hand by suit, in alternating colours, lowest first. */
 export function sortHand(hand: Card[]): Card[] {
   const order = (card: Card) =>
     SUIT_ORDER.indexOf(card[1]) * 13 + RANK_ORDER.indexOf(card[0]);
