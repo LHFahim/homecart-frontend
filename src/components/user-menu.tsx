@@ -1,6 +1,6 @@
 "use client";
 
-import { LogOut, Settings } from "lucide-react";
+import { LogOut, Settings, Spade } from "lucide-react";
 import Link from "next/link";
 
 import {
@@ -33,6 +33,12 @@ export function UserMenu({ email, signOutAction }: UserMenuProps) {
           <span className="block font-medium break-all">{email}</span>
         </p>
         <MenuSeparator />
+        <MenuItem asChild>
+          <Link href="/games/call-break">
+            <Spade />
+            Call Break
+          </Link>
+        </MenuItem>
         <MenuItem asChild>
           <Link href="/settings">
             <Settings />

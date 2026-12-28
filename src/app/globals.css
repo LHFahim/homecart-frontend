@@ -28,6 +28,7 @@
   --color-destructive: var(--destructive);
   --color-brand-soft: var(--brand-soft);
   --color-brand-strong: var(--brand-strong);
+  --color-success: var(--success);
   --color-warning: var(--warning);
   --color-warning-soft: var(--warning-soft);
   --color-accent-foreground: var(--accent-foreground);
@@ -78,6 +79,7 @@
   --brand-soft: #feeef4;
   /* Pink text and icons: --primary is too light to read on white. */
   --brand-strong: #b0306a;
+  --success: #1a7348;
   --warning: #8a4b08;
   --warning-soft: #fdf0dc;
   --radius: 0.625rem;
