@@ -317,7 +317,8 @@ function buildUpdatePayload(
     requestPayload.unit = payload.unit;
   }
 
-  if (payload.category !== undefined && payload.category !== "") {
+  // Empty clears it, so the section follows the name again.
+  if (payload.category !== undefined) {
     requestPayload.category = payload.category;
   }
 

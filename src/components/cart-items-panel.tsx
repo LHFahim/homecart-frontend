@@ -29,6 +29,7 @@ import { ConfirmDialog, Dialog, FormError } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { MenuItem, RowMenu } from "@/components/ui/menu";
 import type { CartItem } from "@/lib/cart-items-api";
+import { groupBySection } from "@/lib/shop-sections";
 import { formatMoney, toDisplayError } from "@/lib/utils";
 
 const REFRESH_INTERVAL_MS = 5000;
@@ -264,6 +265,7 @@ export function CartItemsPanel({
   const toBuy = cartItems
     .filter((item) => !item.isPurchased)
     .sort((a, b) => priorityOrder[a.priority] - priorityOrder[b.priority]);
+  const sections = groupBySection(toBuy);
   const bought = cartItems.filter((item) => item.isPurchased);
   const toBuyCost = sumCost(toBuy);
   const boughtCost = sumCost(bought);
@@ -437,10 +439,19 @@ export function CartItemsPanel({
 
           <section
             aria-label="To buy"
-            className="mt-4 rounded-2xl border bg-card shadow-sm"
+            className="mt-4 divide-y rounded-2xl border bg-card shadow-sm"
           >
             {toBuy.length > 0 ? (
-              <ul className="divide-y">{toBuy.map(renderItem)}</ul>
+              sections.map(({ section, items }) => (
+                <div key={section}>
+                  {sections.length > 1 && (
+                    <h2 className="px-4 pt-4 pb-1 text-sm font-semibold text-brand-strong">
+                      {section}
+                    </h2>
+                  )}
+                  <ul className="divide-y">{items.map(renderItem)}</ul>
+                </div>
+              ))
             ) : (
               <div className="px-6 py-10 text-center">
                 <p className="font-semibold">

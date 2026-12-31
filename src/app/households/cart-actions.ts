@@ -440,10 +440,7 @@ export async function updateCartItemAction(
         parsedInput.data.unit && parsedInput.data.unit.length > 0
           ? parsedInput.data.unit
           : undefined,
-      category:
-        parsedInput.data.category && parsedInput.data.category.length > 0
-          ? parsedInput.data.category
-          : undefined,
+      category: parsedInput.data.category,
       note: parsedInput.data.note,
       estimatedPrice: parsedInput.data.estimatedPrice,
       actualPrice: parsedInput.data.actualPrice,
